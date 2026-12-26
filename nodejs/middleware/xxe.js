@@ -40,7 +40,7 @@ const XXE_RULES = [
   // DOCTYPE with inline subset is a prerequisite for most XXE; flag it too.
   {
     id:          'xxe-doctype-entity',
-    pattern:     /<!DOCTYPE[^>]*\[/i,
+    pattern:     /<!DOCTYPE[^>\r\n]{0,4096}\[/i,
     severity:    'critical',
     description: 'DOCTYPE with inline entity subset',
   },

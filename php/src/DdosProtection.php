@@ -143,6 +143,7 @@ class DdosProtection
             }
         } else {
             // Static fallback
+            self::pruneStore(self::$burstStore, 5000);
             $bEntry = self::$burstStore[$ip] ?? null;
 
             if ($bEntry !== null && $bEntry['blockedUntil'] !== null && $now < $bEntry['blockedUntil']) {
@@ -228,6 +229,7 @@ class DdosProtection
                 // Skip gracefully
             }
         } else {
+            self::pruneStore(self::$fpStore, 5000);
             $fpEntry = self::$fpStore[$fpHash] ?? null;
 
             if ($fpEntry !== null && $fpEntry['blockedUntil'] !== null && $now < $fpEntry['blockedUntil']) {
@@ -268,6 +270,7 @@ class DdosProtection
                 // Skip gracefully
             }
         } else {
+            self::pruneStore(self::$pathStore, 5000);
             $pEntry = self::$pathStore[$pathHash] ?? null;
 
             if ($pEntry === null || ($now - $pEntry['windowStart']) >= $pathWindowSec) {
@@ -286,6 +289,28 @@ class DdosProtection
     // -----------------------------------------------------------------------
     // Internal helpers
     // -----------------------------------------------------------------------
+
+    /**
+     * Keep the static fallback stores bounded for long-running PHP processes.
+     *
+     * @param array<string, array{count:int, windowStart:float, blockedUntil?:float|null, blockCount?:int}> $store
+     */
+    private static function pruneStore(array &$store, int $limit): void
+    {
+        $now = microtime(true);
+        foreach ($store as $key => $entry) {
+            $age = $now - (float) ($entry['windowStart'] ?? $now);
+            if ($age > 120.0) {
+                unset($store[$key]);
+            }
+        }
+
+        while (count($store) >= $limit) {
+            $oldestKey = array_key_first($store);
+            if ($oldestKey === null) break;
+            unset($store[$oldestKey]);
+        }
+    }
 
     /**
      * Log the block event, then either exit (reject mode) or return (log-only).

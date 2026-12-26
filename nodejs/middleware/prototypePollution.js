@@ -8,7 +8,7 @@ const { logBlock } = require('../utils/logger');
 const POLLUTION_PATTERNS = [
   /^__proto__$/i,
   /constructor\.prototype/i,
-  /\[.*prototype.*\]/i,
+  /\[[^\]\r\n]{0,2048}prototype[^\]\r\n]{0,2048}\]/i,
 ];
 
 /**

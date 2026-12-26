@@ -19,7 +19,7 @@ class LdapInjectionDetector
 	private static array $rules = [
 		['id' => 'ldap-wildcard-bypass', 'pattern' => '/\*\)\s*\(\s*[a-z]+=\*|^\*$/i',                  'severity' => 'high'],
 		['id' => 'ldap-injection-paren', 'pattern' => '/\*\)\s*\(\||\*\)\s*\(&/i',                       'severity' => 'critical'],
-		['id' => 'ldap-injection-null',  'pattern' => '/\x00|%00.*uid|uid.*%00/i',                       'severity' => 'high'],
+		['id' => 'ldap-injection-null',  'pattern' => '/\x00|%00[^&\r\n]{0,2048}uid|uid[^&\r\n]{0,2048}%00/i', 'severity' => 'high'],
 		['id' => 'ldap-injection-uid',   'pattern' => '/\*\s*\)\s*\(\s*uid\s*=\s*\*/i',                  'severity' => 'critical'],
 		['id' => 'ldap-injection-admin', 'pattern' => '/\*\)\s*\(\s*cn\s*=\s*admin|\)\s*\(&\s*\(password/i', 'severity' => 'critical'],
 		['id' => 'ldap-injection-encode','pattern' => '/\*28|\*29|\*00|\*2a/i',                           'severity' => 'high'],

@@ -21,7 +21,7 @@ const XSS_RULES = [
   { name: 'xss-dom-write',        severity: 'high',     pattern: /document\s*\.\s*(?:write|writeln)\s*\(/i },
   { name: 'xss-inner-html',       severity: 'high',     pattern: /\.innerHTML\s*=/i },
   { name: 'xss-location-href',    severity: 'high',     pattern: /(?:window\.|document\.)?location\s*(?:\.\s*href)?\s*=\s*['"]?javascript/i },
-  { name: 'xss-angularjs-bind',   severity: 'high',     pattern: /\{\{.*\}\}/ },
+  { name: 'xss-angularjs-bind',   severity: 'high',     pattern: /\{\{[^{}\r\n]{0,2048}\}\}/ },
 
   // ── Medium ─────────────────────────────────────────────────────────────
   { name: 'xss-link-meta',        severity: 'medium',   pattern: /<\s*(?:link|meta)[\s>\/]/i },

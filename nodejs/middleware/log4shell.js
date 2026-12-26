@@ -10,8 +10,8 @@ const { logBlock }                = require('../utils/logger');
 const LOG4SHELL_RULES = [
   { name: 'log4shell-jndi',              severity: 'critical', pattern: /\$\{jndi\s*:/i,                       description: 'Log4Shell JNDI lookup' },
   { name: 'log4shell-jndi-ldap',         severity: 'critical', pattern: /\$\{jndi\s*:\s*(ldap|ldaps|rmi|dns|iiop|corba|nds|http)s?:\/\//i, description: 'Log4Shell JNDI protocol' },
-  { name: 'log4shell-obfuscated-lower',  severity: 'critical', pattern: /\$\{.*lower.*j.*ndi|j\$\{.*\}ndi/i,  description: 'Log4Shell obfuscated with ${lower:}' },
-  { name: 'log4shell-obfuscated-upper',  severity: 'critical', pattern: /\$\{.*upper.*j.*ndi/i,                description: 'Log4Shell obfuscated with ${upper:}' },
+  { name: 'log4shell-obfuscated-lower',  severity: 'critical', pattern: /\$\{[^{}\r\n]{0,2048}lower[^{}\r\n]{0,2048}j[^{}\r\n]{0,2048}ndi|j\$\{[^{}\r\n]{0,2048}\}ndi/i, description: 'Log4Shell obfuscated with ${lower:}' },
+  { name: 'log4shell-obfuscated-upper',  severity: 'critical', pattern: /\$\{[^{}\r\n]{0,2048}upper[^{}\r\n]{0,2048}j[^{}\r\n]{0,2048}ndi/i, description: 'Log4Shell obfuscated with ${upper:}' },
   { name: 'log4shell-double-colon',      severity: 'critical', pattern: /\$\{\s*::-[jJ]\s*\}/i,               description: 'Log4Shell ${::-j} colon escape' },
   { name: 'log4shell-nested',            severity: 'critical', pattern: /\$\{[^}]*\$\{[^}]*\}[^}]*jndi/i,    description: 'Log4Shell nested expression' },
 ];

@@ -38,8 +38,8 @@ class LRU {
 // -----------------------------------------------------
 // Stores
 // -----------------------------------------------------
-const burstStore = new Map();        // per-IP
-const fpStore = new Map();           // fingerprint
+const burstStore = new LRU(5000);    // per-IP, bounded
+const fpStore = new LRU(5000);       // fingerprint, bounded
 const pathStore = new LRU(5000);     // prevent memory explosion
 
 const globalCounter = {
@@ -53,14 +53,14 @@ const globalCounter = {
 setInterval(() => {
   const now = Date.now();
 
-  for (const [k, v] of burstStore) {
+  for (const [k, v] of burstStore.map) {
     if (v.blockedUntil && now < v.blockedUntil) continue;
-    if (now - v.windowStart > 120_000) burstStore.delete(k);
+    if (now - v.windowStart > 120_000) burstStore.map.delete(k);
   }
 
-  for (const [k, v] of fpStore) {
+  for (const [k, v] of fpStore.map) {
     if (v.blockedUntil && now < v.blockedUntil) continue;
-    if (now - v.windowStart > 120_000) fpStore.delete(k);
+    if (now - v.windowStart > 120_000) fpStore.map.delete(k);
   }
 
   if (now - globalCounter.windowStart > 60_000) {
@@ -121,6 +121,11 @@ module.exports = function createDdosMiddleware(config) {
     windowMs: ddos.fingerprint?.windowMs ?? 10000,
     maxRequests: ddos.fingerprint?.maxRequests ?? 50,
     blockDurationMs: ddos.fingerprint?.blockDurationMs ?? 60000,
+  };
+
+  const global = {
+    windowMs: ddos.global?.windowMs ?? 1000,
+    maxRequests: ddos.global?.maxRequests ?? 500,
   };
 
   const pathFlood = {
@@ -244,12 +249,12 @@ module.exports = function createDdosMiddleware(config) {
     // -------------------------------------------------
     // 5. Global rate limit
     // -------------------------------------------------
-    if (now - globalCounter.windowStart > 60000) {
+    if (now - globalCounter.windowStart > global.windowMs) {
       globalCounter.count = 0;
       globalCounter.windowStart = now;
     }
 
-    if (++globalCounter.count > (ddos.global?.maxRequests ?? 500)) {
+    if (++globalCounter.count > global.maxRequests) {
       return block({
         config, req, res, next, ip,
         rule: 'ddos-global',

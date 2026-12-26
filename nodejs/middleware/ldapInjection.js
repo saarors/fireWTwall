@@ -9,7 +9,7 @@ const { logBlock }    = require('../utils/logger');
 const LDAP_RULES = [
   { name: 'ldap-wildcard-bypass', severity: 'high',     pattern: /\*\)\s*\(\s*[a-z]+=\*|^\*$/i,                  description: 'LDAP wildcard filter bypass' },
   { name: 'ldap-injection-paren', severity: 'critical', pattern: /\*\)\s*\(\||\*\)\s*\(&/i,                       description: 'LDAP OR/AND filter injection' },
-  { name: 'ldap-injection-null',  severity: 'high',     pattern: /\x00|%00.*uid|uid.*%00/i,                       description: 'LDAP null byte injection' },
+  { name: 'ldap-injection-null',  severity: 'high',     pattern: /\x00|%00[^&\r\n]{0,2048}uid|uid[^&\r\n]{0,2048}%00/i, description: 'LDAP null byte injection' },
   { name: 'ldap-injection-close', severity: 'critical', pattern: /\*\s*\)\s*\(\s*uid\s*=\s*\*/i,                  description: 'LDAP uid wildcard injection' },
   { name: 'ldap-injection-admin', severity: 'critical', pattern: /\*\)\s*\(\s*cn\s*=\s*admin|\)\s*\(\&\s*\(password/i, description: 'LDAP admin/password filter injection' },
   { name: 'ldap-injection-encode',severity: 'high',     pattern: /\*28|\*29|\*00|\*2a/i,                          description: 'LDAP encoded special chars' },

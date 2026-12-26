@@ -18,8 +18,8 @@ class Log4ShellDetector
 	private static array $rules = [
 		['id' => 'log4shell-jndi',          'pattern' => '/\$\{jndi\s*:/i',                                           'severity' => 'critical'],
 		['id' => 'log4shell-jndi-protocol', 'pattern' => '/\$\{jndi\s*:\s*(ldap|ldaps|rmi|dns|iiop|corba|nds|http)s?:\/\//i', 'severity' => 'critical'],
-		['id' => 'log4shell-obfusc-lower',  'pattern' => '/\$\{.*lower.*j.*ndi|j\$\{.*\}ndi/i',                      'severity' => 'critical'],
-		['id' => 'log4shell-obfusc-upper',  'pattern' => '/\$\{.*upper.*j.*ndi/i',                                    'severity' => 'critical'],
+		['id' => 'log4shell-obfusc-lower',  'pattern' => '/\$\{[^{}\r\n]{0,2048}lower[^{}\r\n]{0,2048}j[^{}\r\n]{0,2048}ndi|j\$\{[^{}\r\n]{0,2048}\}ndi/i', 'severity' => 'critical'],
+		['id' => 'log4shell-obfusc-upper',  'pattern' => '/\$\{[^{}\r\n]{0,2048}upper[^{}\r\n]{0,2048}j[^{}\r\n]{0,2048}ndi/i', 'severity' => 'critical'],
 		['id' => 'log4shell-double-colon',  'pattern' => '/\$\{\s*::-[jJ]\s*\}/i',                                    'severity' => 'critical'],
 		['id' => 'log4shell-nested',        'pattern' => '/\$\{[^}]*\$\{[^}]*\}[^}]*jndi/i',                         'severity' => 'critical'],
 	];

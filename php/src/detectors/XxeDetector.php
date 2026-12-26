@@ -17,7 +17,7 @@ class XxeDetector
 {
 	/** Patterns indicating an XXE payload */
 	private const PATTERNS = [
-		'/<!DOCTYPE[^>]*\[/i',
+		'/<!DOCTYPE[^>\r\n]{0,4096}\[/i',
 		'/<!ENTITY[^>]*SYSTEM/i',
 		'/<!ENTITY\s+%/i',
 		'/SYSTEM\s+["\']/',

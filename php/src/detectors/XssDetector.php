@@ -21,7 +21,7 @@ class XssDetector
         ['name' => 'xss-form-action',      'severity' => 'high',     'pattern' => '/<\s*form[^>]+action\s*=\s*[\'"]?javascript/i'],
         ['name' => 'xss-dom-write',        'severity' => 'high',     'pattern' => '/document\s*\.\s*(?:write|writeln)\s*\(/i'],
         ['name' => 'xss-inner-html',       'severity' => 'high',     'pattern' => '/\.innerHTML\s*=/i'],
-        ['name' => 'xss-angularjs-bind',   'severity' => 'high',     'pattern' => '/\{\{.*\}\}/'],
+        ['name' => 'xss-angularjs-bind',   'severity' => 'high',     'pattern' => '/\{\{[^{}\r\n]{0,2048}\}\}/'],
         // Extended coverage
         ['name' => 'xss-css-import',       'severity' => 'high',     'pattern' => '/@import\s+url\s*\(/i'],
         ['name' => 'xss-moz-binding',      'severity' => 'high',     'pattern' => '/-moz-binding\s*:/i'],

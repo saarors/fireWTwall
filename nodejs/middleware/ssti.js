@@ -8,19 +8,19 @@ const { logBlock }    = require('../utils/logger');
 // Ruby ERB, Java EL/Struts2 OGNL, Spring4Shell, and Tornado.
 const SSTI_RULES = [
   // ── Python / Jinja2 / Mako ────────────────────────────────────────────────
-  { name: 'ssti-python-class',       severity: 'critical', pattern: /\{\{.*__class__.*\}\}/i,                        description: 'Python class introspection via template' },
-  { name: 'ssti-python-mro',         severity: 'critical', pattern: /\{\{.*__mro__.*\}\}/i,                          description: 'Python MRO traversal via template' },
+  { name: 'ssti-python-class',       severity: 'critical', pattern: /\{\{[^{}\r\n]{0,2048}__class__[^{}\r\n]{0,2048}\}\}/i, description: 'Python class introspection via template' },
+  { name: 'ssti-python-mro',         severity: 'critical', pattern: /\{\{[^{}\r\n]{0,2048}__mro__[^{}\r\n]{0,2048}\}\}/i,   description: 'Python MRO traversal via template' },
   { name: 'ssti-python-subclasses',  severity: 'critical', pattern: /\{\{.*__subclasses__\s*\(\)/i,                  description: 'Python subclass discovery via template' },
   { name: 'ssti-python-popen',       severity: 'critical', pattern: /\{\{.*popen\s*\(|subprocess\s*\./i,             description: 'Python popen/subprocess in template' },
-  { name: 'ssti-python-globals',     severity: 'critical', pattern: /\{\{.*__globals__.*\}\}/i,                      description: 'Python globals access via template' },
-  { name: 'ssti-python-builtins',    severity: 'critical', pattern: /\{\{.*__builtins__.*\}\}/i,                     description: 'Python builtins access via template' },
+  { name: 'ssti-python-globals',     severity: 'critical', pattern: /\{\{[^{}\r\n]{0,2048}__globals__[^{}\r\n]{0,2048}\}\}/i, description: 'Python globals access via template' },
+  { name: 'ssti-python-builtins',    severity: 'critical', pattern: /\{\{[^{}\r\n]{0,2048}__builtins__[^{}\r\n]{0,2048}\}\}/i, description: 'Python builtins access via template' },
 
   // ── Twig (PHP) ────────────────────────────────────────────────────────────
   { name: 'ssti-twig-self',          severity: 'critical', pattern: /\{\{_self\.env\./i,                             description: 'Twig _self RCE' },
   { name: 'ssti-twig-filter',        severity: 'critical', pattern: /registerUndefinedFilterCallback/i,               description: 'Twig filter callback RCE' },
 
   // ── FreeMarker (Java) ─────────────────────────────────────────────────────
-  { name: 'ssti-freemarker',         severity: 'critical', pattern: /<#assign[^>]*Execute|freemarker\.template\.utility\.Execute/i, description: 'FreeMarker Execute RCE' },
+  { name: 'ssti-freemarker',         severity: 'critical', pattern: /<#assign[^>\r\n]{0,2048}Execute|freemarker\.template\.utility\.Execute/i, description: 'FreeMarker Execute RCE' },
 
   // ── Apache Velocity ───────────────────────────────────────────────────────
   { name: 'ssti-velocity',           severity: 'critical', pattern: /#set\s*\(\s*\$[a-z]+\s*=\s*["']?\s*\$class|#set.*Runtime/i, description: 'Velocity template RCE' },
@@ -33,7 +33,7 @@ const SSTI_RULES = [
   { name: 'ssti-erb',                severity: 'critical', pattern: /<%=\s*(system|`|\%x|IO\.popen|exec)/i,          description: 'Ruby ERB code execution' },
 
   // ── Java EL / Spring ─────────────────────────────────────────────────────
-  { name: 'ssti-java-runtime',       severity: 'critical', pattern: /\$\{.*Runtime.*exec|\$\{.*ProcessBuilder/i,     description: 'Java template Runtime/ProcessBuilder' },
+  { name: 'ssti-java-runtime',       severity: 'critical', pattern: /\$\{[^{}\r\n]{0,2048}Runtime[^{}\r\n]{0,2048}exec|\$\{[^{}\r\n]{0,2048}ProcessBuilder/i, description: 'Java template Runtime/ProcessBuilder' },
 
   // ── Struts2 / OGNL ────────────────────────────────────────────────────────
   { name: 'ssti-ognl-expression',    severity: 'critical', pattern: /%\{#[a-zA-Z_]|%25\{#|\$\{#context\[/i,         description: 'Struts2/OGNL expression injection' },

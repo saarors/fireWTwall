@@ -17,10 +17,18 @@ const { logBlock } = require('../utils/logger');
 class MemoryStore {
   constructor() {
     this._data = new Map();
+    this._limit = 10000;
   }
 
   get(key) { return this._data.get(key) ?? null; }
-  set(key, value) { this._data.set(key, value); }
+  set(key, value) {
+    if (this._data.has(key)) this._data.delete(key);
+    this._data.set(key, value);
+    if (this._data.size > this._limit) {
+      const oldestKey = this._data.keys().next().value;
+      this._data.delete(oldestKey);
+    }
+  }
   del(key) { this._data.delete(key); }
 
   prune(windowMs) {

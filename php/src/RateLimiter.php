@@ -15,6 +15,7 @@ class RateLimiter
     private int    $blockDurationSec;
     private bool   $useApcu;
     private string $storePath;
+    private static int $lastCleanup = 0;
 
     public function __construct(array $config)
     {
@@ -77,6 +78,8 @@ class RateLimiter
         $file     = $this->storePath . '_' . md5($ip) . '.json';
         $lockFile = $file . '.lock';
 
+        $this->cleanupExpiredFiles($now);
+
         $lock = fopen($lockFile, 'c');
         if (!$lock) {
             return ['allowed' => true, 'remaining' => $this->maxRequests, 'retryAfter' => 0];
@@ -118,5 +121,33 @@ class RateLimiter
 
         $remaining = max(0, $this->maxRequests - $entry['count']);
         return ['allowed' => true, 'remaining' => $remaining, 'retryAfter' => 0];
+    }
+
+    private function cleanupExpiredFiles(int $now): void
+    {
+        if ($now - self::$lastCleanup < 60) return;
+        self::$lastCleanup = $now;
+
+        foreach ((glob($this->storePath . '_*.json') ?: []) as $file) {
+            $entry = json_decode((string) @file_get_contents($file), true);
+            if (!is_array($entry)) {
+                @unlink($file);
+                continue;
+            }
+
+            $start = (int) ($entry['start'] ?? 0);
+            $blockedUntil = (int) ($entry['blocked_until'] ?? 0);
+            $expiredAt = max($start + ($this->windowSec * 2), $blockedUntil);
+            if ($expiredAt > 0 && $now >= $expiredAt) {
+                @unlink($file);
+            }
+        }
+
+        foreach ((glob($this->storePath . '_*.json.lock') ?: []) as $lockFile) {
+            $mtime = @filemtime($lockFile);
+            if ($mtime !== false && $now - $mtime > 300) {
+                @unlink($lockFile);
+            }
+        }
     }
 }
